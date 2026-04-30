@@ -1,0 +1,57 @@
+// Prisma schema for Accredian Enterprise
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subscriptions Subscription[]
+  payments      Payment[]
+  questions     Question[]
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  planId    String   // free, bronze, silver, gold
+  planName  String
+  startDate DateTime @default(now())
+  endDate   DateTime
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  payment   Payment?
+}
+
+model Payment {
+  id                 String       @id @default(cuid())
+  userId             String
+  subscriptionId     String       @unique
+  razorpayOrderId    String
+  razorpayPaymentId  String
+  razorpaySignature  String
+  amount             Int          // in paise
+  currency           String       @default("INR")
+  status             String       @default("success") // success, failed, pending
+  createdAt          DateTime     @default(now())
+  user               User         @relation(fields: [userId], references: [id])
+  subscription       Subscription @relation(fields: [subscriptionId], references: [id])
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
