@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 model User {
@@ -23,7 +23,7 @@ model User {
 model Subscription {
   id        String   @id @default(cuid())
   userId    String
-  planId    String   // free, bronze, silver, gold
+  planId    String
   planName  String
   startDate DateTime @default(now())
   endDate   DateTime
@@ -40,9 +40,9 @@ model Payment {
   razorpayOrderId    String
   razorpayPaymentId  String
   razorpaySignature  String
-  amount             Int          // in paise
+  amount             Int
   currency           String       @default("INR")
-  status             String       @default("success") // success, failed, pending
+  status             String       @default("success")
   createdAt          DateTime     @default(now())
   user               User         @relation(fields: [userId], references: [id])
   subscription       Subscription @relation(fields: [subscriptionId], references: [id])
